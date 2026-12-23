@@ -51,8 +51,8 @@ To remove it: `./uninstall.sh`.
 
 ### Check that it works
 
-1. Save a text file named `invoice test 2024.txt`, with a few words in it, in Documents.
-2. Close it and wait about ten seconds: a notification suggests `2024_Invoice_Test.txt`.
+1. Save a text file named `invoice EDF 2024.txt`, with a few words in it, in Documents.
+2. Close it and wait about ten seconds: a notification suggests `2024_Invoice_EDF.txt`.
 
 Nothing on screen? Turn off “Do Not Disturb” (click the clock at the top of the screen). Suggestions
 are also listed in the “Renamer” application.

@@ -52,9 +52,9 @@ Pour le retirer : `./uninstall.sh`.
 
 ### Vérifier que tout marche
 
-1. Enregistrez dans Documents un fichier texte nommé `facture test 2024.txt`, avec quelques mots.
-2. Fermez-le et attendez une dizaine de secondes : une notification propose `2024_Facture_Test.txt`
-   (`2024_Invoice_Test.txt` si le système est en anglais).
+1. Enregistrez dans Documents un fichier texte nommé `facture EDF 2024.txt`, avec quelques mots.
+2. Fermez-le et attendez une dizaine de secondes : une notification propose `2024_Facture_EDF.txt`
+   (`2024_Invoice_EDF.txt` si le système est en anglais).
 
 Rien à l'écran ? Désactivez « Ne pas déranger » (cliquez sur l'heure, en haut de l'écran). Les
 propositions sont aussi listées dans l'application « Renamer ».
