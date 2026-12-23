@@ -12,10 +12,10 @@ The notification gives you three choices: **Rename**, **Edit…** (title, year, 
 
 ## Installation
 
-Download `renamer_1.2.0_all.deb` from the [releases page](https://github.com/tes-maker/renamer/releases),
+Download `renamer_1.3.0_all.deb` from the [releases page](https://github.com/tes-maker/renamer/releases),
 then run this in the download folder:
 
-    sudo apt install ./renamer_1.2.0_all.deb
+    sudo apt install ./renamer_1.3.0_all.deb
 
 For Ubuntu 24.04 or later. To remove it: `sudo apt remove renamer`.
 
@@ -29,7 +29,7 @@ To remove it: `./uninstall.sh`.
 ### Building the .deb
 
     ./build-deb.sh
-    sudo apt install ./dist/renamer_1.2.0_all.deb
+    sudo apt install ./dist/renamer_1.3.0_all.deb
 
 For Ubuntu 24.04 or later, for all users of the computer. If you used `install.sh` before, run
 `./uninstall.sh` first. To remove it: `sudo apt remove renamer`.

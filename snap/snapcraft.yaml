@@ -1,0 +1,66 @@
+name: save-renamer
+title: Renamer
+adopt-info: renamer
+summary: Suggests a consistent name for each file you save
+description: |
+  When you save or download a document, Renamer suggests a consistent name for
+  it, such as "2024_Invoice_EDF.pdf". Rename it in one click from the
+  notification, edit the title, year, category and author, or ignore it.
+  Every rename can be undone.
+
+  The title, date and category are guessed on your computer from the file's
+  name, metadata and content. Nothing is sent over the Internet.
+
+  Source code, configuration files and programming projects are skipped.
+
+  Open Renamer once after installing it: it then starts with your session.
+  To watch folders on external drives, run:
+  sudo snap connect save-renamer:removable-media
+license: GPL-3.0-or-later
+website: https://github.com/tes-maker/renamer
+source-code: https://github.com/tes-maker/renamer
+issues: https://github.com/tes-maker/renamer/issues
+icon: data/fr.local.Renamer.svg
+base: core24
+grade: stable
+confinement: strict
+platforms:
+  amd64:
+  arm64:
+
+slots:
+  app-bus:
+    interface: dbus
+    bus: session
+    name: fr.local.Renamer
+
+apps:
+  save-renamer:
+    command: bin/renamer-snap
+    extensions: [gnome]
+    autostart: save-renamer.desktop
+    plugs: [home, removable-media]
+    slots: [app-bus]
+
+parts:
+  renamer:
+    plugin: nil
+    source: .
+    stage-packages: [poppler-utils, python3-pil]
+    override-build: |
+      craftctl default
+      install -Dm644 -t "$CRAFT_PART_INSTALL/app/renamer" renamer/*.py
+      install -Dm755 data/renamer-snap "$CRAFT_PART_INSTALL/bin/renamer-snap"
+      craftctl set version="$(sed -n 's/^__version__ = "\(.*\)"/\1/p' renamer/__init__.py)"
+
+  # Files the GNOME runtime already provides must not be shipped too: the copies
+  # in the snap are found first and are older (GTK then fails to load).
+  cleanup:
+    after: [renamer]
+    plugin: nil
+    build-snaps: [gnome-46-2404]
+    override-prime: |
+      craftctl default
+      cd /snap/gnome-46-2404/current
+      find usr/lib usr/share -not -type d | while read -r f; do rm -f "$CRAFT_PRIME/$f"; done
+      find "$CRAFT_PRIME/usr" -type d -empty -delete

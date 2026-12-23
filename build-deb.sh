@@ -23,7 +23,7 @@ for pair in "$id.desktop:usr/share/applications" "$id.service:usr/share/dbus-1/s
 done
 cat > "$root$bin" <<'EOF'
 #!/bin/sh
-PYTHONPATH=/usr/share/renamer exec /usr/bin/python3 -m renamer "$@"
+PYTHONPATH=/usr/share/renamer exec /usr/bin/python3 -P -m renamer "$@"
 EOF
 chmod 755 "$root$bin"
 
@@ -48,7 +48,7 @@ Version: $version
 Architecture: all
 Maintainer: $maintainer
 Installed-Size: $(du -sk "$root/usr" | cut -f1)
-Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0 (>= 4.10), gir1.2-adw-1 (>= 1.4), poppler-utils
+Depends: python3 (>= 3.11), python3-gi, gir1.2-gtk-4.0 (>= 4.10), gir1.2-adw-1 (>= 1.4), poppler-utils
 Recommends: python3-pil
 Homepage: https://github.com/tes-maker/renamer
 Section: utils

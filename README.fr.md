@@ -12,10 +12,10 @@ ou **Ignorer** (ne plus demander pour ce fichier). Chaque renommage peut être a
 
 ## Installation
 
-Téléchargez `renamer_1.2.0_all.deb` depuis la [page des versions](https://github.com/tes-maker/renamer/releases),
+Téléchargez `renamer_1.3.0_all.deb` depuis la [page des versions](https://github.com/tes-maker/renamer/releases),
 puis, dans le dossier de téléchargement :
 
-    sudo apt install ./renamer_1.2.0_all.deb
+    sudo apt install ./renamer_1.3.0_all.deb
 
 Ubuntu 24.04 ou plus récent. Pour le retirer : `sudo apt remove renamer`.
 
@@ -28,7 +28,7 @@ Sans sudo, pour votre compte seulement. Le service démarre ensuite à chaque se
 ### Construire le .deb
 
     ./build-deb.sh
-    sudo apt install ./dist/renamer_1.2.0_all.deb
+    sudo apt install ./dist/renamer_1.3.0_all.deb
 
 Ubuntu 24.04 ou plus récent, pour tous les utilisateurs du PC. Si vous aviez utilisé `install.sh`,
 lancez d'abord `./uninstall.sh`. Pour le retirer : `sudo apt remove renamer`.

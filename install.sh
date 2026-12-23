@@ -22,7 +22,7 @@ sed "s|@BIN@|$bin|" "data/$id.desktop" > "$data/applications/$id.desktop"
 
 cat > "$bin" <<EOF
 #!/bin/sh
-PYTHONPATH="$data/renamer" exec /usr/bin/python3 -m renamer "\$@"
+PYTHONPATH="$data/renamer" exec /usr/bin/python3 -P -m renamer "\$@"
 EOF
 chmod 755 "$bin"
 

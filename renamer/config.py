@@ -5,7 +5,7 @@ from pathlib import Path
 
 from gi.repository import GLib
 
-from . import i18n
+from . import i18n, snap
 from .naming import canonical_template
 
 DEFAULT_TEMPLATE = "{year}_{category}_{author}_{title}"
@@ -71,8 +71,10 @@ def default_folders():
     for d in (dirs.DIRECTORY_DOCUMENTS, dirs.DIRECTORY_DOWNLOAD, dirs.DIRECTORY_DESKTOP,
               dirs.DIRECTORY_PICTURES, dirs.DIRECTORY_VIDEOS, dirs.DIRECTORY_MUSIC):
         path = GLib.get_user_special_dir(d)
+        if path and path.startswith(f"{Path.home()}/"):
+            path = snap.real_home() + path[len(str(Path.home())):]
         # A disabled XDG folder points to $HOME: do not watch everything.
-        if path and path != str(Path.home()) and path not in found:
+        if path and path not in (str(Path.home()), snap.real_home()) and path not in found:
             found.append(path)
     return found
 

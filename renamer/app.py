@@ -11,7 +11,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 
-from . import APP_ID  # noqa: E402
+from . import APP_ID, snap  # noqa: E402
 from .analysis import Suggestion, analyse  # noqa: E402
 from .config import DEFAULT_TEMPLATE, Config, local_category  # noqa: E402
 from .i18n import tr  # noqa: E402
@@ -36,6 +36,8 @@ class App(Adw.Application):
         self.batch = []
         self.window = None
         self.dialog = None
+        self.notifier = None
+        self.activation_token = None
         self.pool = ThreadPoolExecutor(1)
 
     # --- Startup ---------------------------------------------------------
@@ -52,6 +54,9 @@ class App(Adw.Application):
         self.add_action(action)
         for sig in (signal.SIGTERM, signal.SIGINT):
             GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, sig, self.quit)
+        if snap.SNAP:
+            self.notifier = snap.Notifier(self._notification_action)
+            snap.enable_autostart()
         self.watcher = Watcher(self.file_saved, self.file_moved)
         self.apply_config()
         GLib.timeout_add_seconds(1, self._tick)
@@ -67,7 +72,7 @@ class App(Adw.Application):
         if not self.window:
             self.window = MainWindow(self)
             self.window.connect("close-request", self._window_closed)
-        self.window.present()
+        self.present(self.window)
 
     def _window_closed(self, _w):
         self.window = None
@@ -159,31 +164,53 @@ class App(Adw.Application):
     def _announce(self):
         paths, self.batch = [p for p in self.batch if p in self.proposals], []
         if len(paths) >= GROUP_FROM:
-            note = Gio.Notification.new(tr("{} files to rename", len(paths)))
-            note.set_body(tr("Click to review them."))
-            note.set_default_action("app.open-window")
-            self.send_notification("group", note)
+            self.notify_user("group", tr("{} files to rename", len(paths)), tr("Click to review them."),
+                             ("open-window", None))
             return
         for path in paths:
-            target = GLib.Variant("s", path)
-            note = Gio.Notification.new(tr("Rename “{}”?", os.path.basename(path)))
-            note.set_body("→ " + self.name_for(self.proposals[path]))
-            note.set_default_action_and_target("app.edit", target)
-            note.add_button_with_target(tr("Rename"), "app.rename", target)
-            note.add_button_with_target(tr("Edit…"), "app.edit", target)
-            note.add_button_with_target(tr("Ignore"), "app.ignore", target)
-            self.send_notification(path, note)
+            self.notify_user(path, tr("Rename “{}”?", os.path.basename(path)),
+                             "→ " + self.name_for(self.proposals[path]), ("edit", path),
+                             [(tr("Rename"), "rename", path), (tr("Edit…"), "edit", path),
+                              (tr("Ignore"), "ignore", path)])
+
+    def notify_user(self, ident, title, body, default=None, buttons=()):
+        """default: (action, target); buttons: (label, action, target)."""
+        if self.notifier:
+            self.notifier.send(ident, title, body, default, buttons)
+            return
+        note = Gio.Notification.new(title)
+        note.set_body(body)
+        if default:
+            action, target = default
+            note.set_default_action_and_target(f"app.{action}", target and GLib.Variant("s", target))
+        for label, action, target in buttons:
+            note.add_button_with_target(label, f"app.{action}", GLib.Variant("s", target))
+        self.send_notification(ident, note)
+
+    def withdraw_user(self, ident):
+        if self.notifier:
+            self.notifier.withdraw(ident)
+        else:
+            self.withdraw_notification(ident)
+
+    def _notification_action(self, action, target, token):
+        self.activation_token = token
+        self.activate_action(action, target and GLib.Variant("s", target))
+
+    def present(self, window):
+        if self.activation_token:   # lets the window take the focus on Wayland
+            window.set_startup_id(self.activation_token)
+            self.activation_token = None
+        window.present()
 
     def error(self, text):
         print(text, flush=True)
-        note = Gio.Notification.new(tr("Could not rename"))
-        note.set_body(text)
-        self.send_notification("error", note)
+        self.notify_user("error", tr("Could not rename"), text)
 
     # --- Actions ---------------------------------------------------------
     def drop(self, path):
         self.proposals.pop(path, None)
-        self.withdraw_notification(path)
+        self.withdraw_user(path)
         if self.dialog and self.dialog.path == path:
             self.dialog.close()
         self.refresh()
@@ -198,10 +225,8 @@ class App(Adw.Application):
         self.drop(path)
         if target != path:
             self.config.record(path, target)
-            note = Gio.Notification.new(tr("File renamed"))
-            note.set_body(os.path.basename(target))
-            note.add_button_with_target(tr("Undo"), "app.undo", GLib.Variant("s", target))
-            self.send_notification("renamed", note)
+            self.notify_user("renamed", tr("File renamed"), os.path.basename(target),
+                             buttons=[(tr("Undo"), "undo", target)])
             self.refresh()
         return target
 
@@ -230,7 +255,7 @@ class App(Adw.Application):
                 return
             self.config.forget(old, new)
             self.config.ignore(back)
-            self.withdraw_notification("renamed")
+            self.withdraw_user("renamed")
             self.refresh()
             return
 
@@ -239,11 +264,11 @@ class App(Adw.Application):
             if self.dialog.path != path:
                 self.dialog.close()
             else:
-                self.dialog.present()
+                self.present(self.dialog)
                 return
         self.dialog = RenameWindow(self, self.proposals[path])
         self.dialog.connect("close-request", self._dialog_closed)
-        self.dialog.present()
+        self.present(self.dialog)
 
     def _dialog_closed(self, dialog):
         if self.dialog is dialog:
@@ -455,6 +480,7 @@ class MainWindow(Adw.ApplicationWindow):
                 path = dialog.select_folder_finish(result).get_path()
             except GLib.Error:  # selection cancelled
                 return
+            path = path and snap.real_path(path)
             if path and path not in self.cfg.folders:
                 self.cfg.folders.append(path)
                 self.changed()

@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 from gi.repository import GLib
 
-from renamer import i18n
+from renamer import config, i18n
 from renamer import naming as n
 from renamer.analysis import analyse, clean_filename, find_date, is_generic
 from renamer.config import DEFAULT_CATEGORIES as CATS, CATEGORY_FR, DEFAULT_TEMPLATE as T, Config, adopt_old_folder, local_categories
@@ -230,3 +230,13 @@ def test_adopts_settings_from_the_old_name(tmp_path):
     assert (adopt_old_folder(tmp_path) / "config.json").exists()
     (tmp_path / "renommeur").mkdir()        # never replaces existing settings
     assert (adopt_old_folder(tmp_path) / "config.json").exists()
+
+
+def test_folders_inside_a_snap(monkeypatch, tmp_path):
+    monkeypatch.setattr(Path, "home", lambda: tmp_path / "snap")
+    monkeypatch.setenv("SNAP_REAL_HOME", "/home/me")
+    monkeypatch.setattr(config.GLib, "get_user_special_dir", lambda d: {
+        GLib.UserDirectory.DIRECTORY_DOCUMENTS: f"{tmp_path}/snap/Documents",
+        GLib.UserDirectory.DIRECTORY_DOWNLOAD: "/home/me/Downloads",
+        GLib.UserDirectory.DIRECTORY_DESKTOP: "/home/me"}.get(d))
+    assert config.default_folders() == ["/home/me/Documents", "/home/me/Downloads"]

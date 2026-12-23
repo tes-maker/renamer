@@ -1,0 +1,4 @@
+#!/bin/sh
+export PYTHONPATH="$SNAP/app:$SNAP/usr/lib/python3/dist-packages:$PYTHONPATH"
+export PYTHONDONTWRITEBYTECODE=1
+exec /usr/bin/python3 -P -m renamer "$@"
