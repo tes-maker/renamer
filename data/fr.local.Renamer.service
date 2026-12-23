@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=fr.local.Renamer
+Exec=@BIN@ --gapplication-service
+SystemdService=renamer.service

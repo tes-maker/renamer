@@ -1,0 +1,17 @@
+[Unit]
+Description=Renamer - suggests a consistent name for saved files
+PartOf=graphical-session.target
+Requisite=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=dbus
+BusName=fr.local.Renamer
+# Not on the login screen (gdm and systemd dynamic users).
+ExecCondition=/bin/sh -c 'u=$$(id -u); [ "$$u" -ge 1000 ] && { [ "$$u" -lt 60000 ] || [ "$$u" -gt 65535 ]; }'
+ExecStart=@BIN@ --gapplication-service
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

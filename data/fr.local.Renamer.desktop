@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Renamer
+Comment=Suggests a consistent name for saved files
+Comment[fr]=Propose un nom conventionnel aux fichiers enregistrés
+Exec=@BIN@ %F
+Icon=fr.local.Renamer
+Categories=Utility;GTK;
+Keywords=rename;file;organize;
+Keywords[fr]=renommer;fichier;classement;
+DBusActivatable=true
+StartupNotify=true
